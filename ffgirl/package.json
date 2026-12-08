@@ -1,0 +1,47 @@
+{
+  "name": "ffgirl",
+  "version": "1.1.0",
+  "description": "Fake Free Fire lobby card generator (nametag presisi auto-fit) - support bot WA, Telegram, website, dan lainnya. ESM + CJS.",
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "assets"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "free-fire",
+    "fake-ff",
+    "ffgirl",
+    "card-generator",
+    "canvas",
+    "whatsapp-bot",
+    "telegram-bot",
+    "esm",
+    "cjs"
+  ],
+  "author": "Lynx Decode",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lynxcode-id/ffgirl.git"
+  },
+  "homepage": "https://github.com/Lynxcode-id/ffgirl",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.0.0"
+  }
+}
