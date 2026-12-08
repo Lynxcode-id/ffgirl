@@ -16,38 +16,39 @@ function getLobbyPath(num) {
 
 /**
  * Setiap lobby FF girl (1-17) punya pose/crop beda-beda, jadi posisi bar
- * namanya ikut geser per foto. Semua 17 kotak di bawah ini dikalibrasi
- * manual (mode debug) langsung di atas tiap foto asli, canvas 736x1308.
- * a=top, b=bottom, c=left, d=right dari area aman nama (sudah di dalam
- * garis miring kiri-kanan bar, jadi teks gak akan nabrak).
+ * namanya ikut geser per foto. Semua 17 kotak dikalibrasi langsung di atas
+ * tiap foto asli (canvas 736x1308), ukurannya diukur dari pixel foto.
+ *   a = garis atas bar nama,  b = garis bawah bar nama
+ *   c = tepi kanan ikon bendera,  d = tepi kiri badge rank / garis miring kanan
+ * Teks dipusatkan tepat di tengah kotak ini (horizontal & vertikal).
  */
 const boxes = {
-  1:  { a: 1021, b: 1058, c: 310, d: 485 },
-  2:  { a: 1016, b: 1045, c: 330, d: 510 },
-  3:  { a: 1016, b: 1045, c: 300, d: 455 },
-  4:  { a: 1016, b: 1045, c: 280, d: 435 },
-  5:  { a: 1016, b: 1045, c: 345, d: 495 },
-  6:  { a: 1016, b: 1045, c: 345, d: 495 },
-  7:  { a: 1016, b: 1045, c: 300, d: 450 },
-  8:  { a: 1016, b: 1045, c: 345, d: 550 },
-  9:  { a: 1016, b: 1045, c: 345, d: 535 },
-  10: { a: 1016, b: 1045, c: 315, d: 550 },
-  11: { a: 1016, b: 1045, c: 345, d: 515 },
-  12: { a: 1016, b: 1045, c: 300, d: 435 },
-  13: { a: 1016, b: 1045, c: 310, d: 460 },
-  14: { a: 1016, b: 1045, c: 310, d: 480 },
-  15: { a: 1016, b: 1045, c: 265, d: 490 },
-  16: { a: 1016, b: 1045, c: 325, d: 535 },
-  17: { a: 1016, b: 1045, c: 315, d: 445 },
+  1:  { a: 1014, b: 1068, c: 265, d: 517 },
+  2:  { a: 1014, b: 1069, c: 284, d: 480 },
+  3:  { a: 1014, b: 1067, c: 245, d: 496 },
+  4:  { a: 1014, b: 1068, c: 235, d: 485 },
+  5:  { a: 1014, b: 1068, c: 280, d: 531 },
+  6:  { a: 1014, b: 1068, c: 259, d: 505 },
+  7:  { a: 1012, b: 1066, c: 237, d: 488 },
+  8:  { a: 1014, b: 1068, c: 269, d: 492 },
+  9:  { a: 1012, b: 1066, c: 281, d: 510 },
+  10: { a: 1012, b: 1070, c: 274, d: 515 },
+  11: { a: 1014, b: 1068, c: 281, d: 508 },
+  12: { a: 1014, b: 1068, c: 240, d: 491 },
+  13: { a: 1014, b: 1068, c: 248, d: 503 },
+  14: { a: 1013, b: 1067, c: 256, d: 505 },
+  15: { a: 1014, b: 1069, c: 227, d: 448 },
+  16: { a: 1012, b: 1070, c: 283, d: 515 },
+  17: { a: 1014, b: 1067, c: 261, d: 513 },
 }
 
 const config = {
   canvas: { width: 736, height: 1308 },
   username: {
-    maxFontSize: 40,
+    maxFontSize: 32,
     minFontSize: 14,
     maxChars: 20,
-    paddingX: 8, // jarak aman dari tepi kotak, biar teks ga nempel/kepotong garis miring bar
+    paddingX: 14,
   },
   debug: false,
 }
@@ -65,82 +66,99 @@ function getBox(lobbyNum) {
   return box
 }
 
+const FONT_FAMILY = 'TeutonNormal'
+
+function setFont(ctx, size) {
+  ctx.font = `${size}px ${FONT_FAMILY}`
+}
+
 /**
- * Cari ukuran font terbesar yang masih muat di dalam box (lebar & tinggi),
- * lalu kalau di ukuran minimum pun masih kepanjangan, baru dipotong (…).
- * Hasilnya: nama pendek tetap besar & jelas, nama panjang otomatis
- * mengecil secukupnya, tapi tidak pernah keluar dari batas kotak.
+ * Pakai ukuran font terbesar (maxFontSize, sesuai contoh in-game) selama
+ * masih muat di antara bendera dan badge rank. Nama panjang mengecil
+ * secukupnya; di ukuran minimum baru dipotong dengan "…".
  */
 function fitText(ctx, rawName, box, cfg) {
-  const boxW = box.d - box.c - cfg.paddingX * 2
-  const boxH = box.b - box.a
+  const zoneW = box.d - box.c - cfg.paddingX * 2
+  const zoneH = box.b - box.a
 
   let name = String(rawName || 'Player').trim().slice(0, cfg.maxChars)
   if (!name) name = 'Player'
 
-  let size = cfg.maxFontSize
-  const maxSizeByHeight = Math.floor(boxH * 0.72)
-  if (size > maxSizeByHeight) size = maxSizeByHeight
+  let size = Math.min(cfg.maxFontSize, Math.floor(zoneH * 0.7))
 
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-
-  const widthAt = (s) => {
-    ctx.font = `700 ${s}px TeutonNormal`
-    return ctx.measureText(name).width
+  const inkWidth = (s, text) => {
+    setFont(ctx, s)
+    const m = ctx.measureText(text)
+    const l = m.actualBoundingBoxLeft
+    const r = m.actualBoundingBoxRight
+    return Number.isFinite(l) && Number.isFinite(r) ? l + r : m.width
   }
 
-  while (size > cfg.minFontSize && widthAt(size) > boxW) {
-    size -= 1
-  }
+  while (size > cfg.minFontSize && inkWidth(size, name) > zoneW) size -= 1
 
-  // Kalau di ukuran minimum masih kepanjangan, potong teksnya pelan-pelan
-  // sampai muat, baru kasih tanda "…" supaya tetap presisi di dalam kotak.
-  if (widthAt(cfg.minFontSize) > boxW) {
-    size = cfg.minFontSize
-    while (name.length > 1 && widthAt(size) > boxW) {
-      name = name.slice(0, -1)
-      ctx.font = `700 ${size}px TeutonNormal`
-      if (ctx.measureText(name + '…').width <= boxW) {
-        name = name + '…'
-        break
-      }
+  if (inkWidth(size, name) > zoneW) {
+    while (name.length > 1 && inkWidth(size, name + '…') > zoneW) {
+      name = name.slice(0, -1).trimEnd()
     }
+    name = name + '…'
   }
 
-  ctx.font = `700 ${size}px TeutonNormal`
+  setFont(ctx, size)
   return { name, size, width: ctx.measureText(name).width }
+}
+
+/**
+ * Titik gambar supaya bentuk glyph (bukan kotak em) tepat di tengah bar:
+ * horizontal pakai batas kiri-kanan tinta, vertikal pakai tinggi huruf
+ * ascender "d" dari baseline sehingga semua nama sejajar di tengah bar.
+ */
+function getAnchor(ctx, name, size, box) {
+  const zoneCX = box.centerX ?? (box.c + box.d) / 2
+  const zoneCY = (box.a + box.b) / 2
+
+  setFont(ctx, size)
+  const m = ctx.measureText(name)
+  const l = Number.isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0
+  const r = Number.isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width
+  const asc = ctx.measureText('d').actualBoundingBoxAscent || size * 0.72
+
+  return {
+    x: zoneCX + (l - r) / 2,
+    y: zoneCY + asc / 2,
+    cx: zoneCX,
+    cy: zoneCY,
+  }
 }
 
 function drawUsername(ctx, username, lobbyNum, cfg) {
   const box = getBox(lobbyNum)
   const { name, size, width } = fitText(ctx, username, box, cfg)
-
-  const cx = box.centerX ?? (box.c + (box.d - box.c) / 2)
-  const cy = box.a + (box.b - box.a) / 2
+  const pos = getAnchor(ctx, name, size, box)
 
   ctx.save()
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = `700 ${size}px TeutonNormal`
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+  setFont(ctx, size)
 
-  // outline gelap dulu biar teks tetap kebaca di background apa pun,
-  // baru isi putih-krem di atasnya — gaya "nametag" seperti referensi.
-  ctx.lineJoin = 'round'
-  ctx.miterLimit = 2
-  ctx.lineWidth = Math.max(4, Math.round(size * 0.14))
-  ctx.strokeStyle = 'rgba(0,0,0,0.85)'
-  ctx.strokeText(name, cx, cy)
+  const m = ctx.measureText(name)
+  const inkL = pos.x - (Number.isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0)
+  const inkR = pos.x + (Number.isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width)
 
-  ctx.shadowColor = 'rgba(0,0,0,0.6)'
-  ctx.shadowBlur = 6
-  ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = 3
-  ctx.fillStyle = '#FFF8E7'
-  ctx.fillText(name, cx, cy)
+  const grad = ctx.createLinearGradient(inkL, pos.cy, inkR, pos.cy)
+  grad.addColorStop(0.0, '#FFFDE7')
+  grad.addColorStop(0.35, '#FFE57F')
+  grad.addColorStop(0.7, '#FFB300')
+  grad.addColorStop(1.0, '#FF8F00')
+
+  ctx.shadowColor = 'rgba(0,0,0,0.7)'
+  ctx.shadowBlur = 3
+  ctx.shadowOffsetX = 1
+  ctx.shadowOffsetY = 2
+  ctx.fillStyle = grad
+  ctx.fillText(name, pos.x, pos.y)
   ctx.restore()
 
-  return { name, size, width, box }
+  return { name, size, width, box, pos }
 }
 
 function drawDebugSafeZone(ctx, box, fit) {
@@ -148,28 +166,27 @@ function drawDebugSafeZone(ctx, box, fit) {
   const y = box.a
   const w = box.d - box.c
   const h = box.b - box.a
-  const cx = box.centerX ?? x + w / 2
-  const cy = y + h / 2
+  const { cx, cy } = fit.pos
 
   ctx.save()
-  ctx.lineWidth = 3
+  ctx.lineWidth = 2
   ctx.strokeStyle = 'rgba(255, 0, 0, 0.9)'
   ctx.strokeRect(x, y, w, h)
 
-  ctx.font = 'bold 26px TeutonNormal'
+  ctx.strokeStyle = 'rgba(0, 255, 255, 0.9)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(cx, y - 8)
+  ctx.lineTo(cx, y + h + 8)
+  ctx.moveTo(x - 8, cy)
+  ctx.lineTo(x + w + 8, cy)
+  ctx.stroke()
+
+  setFont(ctx, 22)
   ctx.fillStyle = 'rgba(255, 0, 0, 0.9)'
   ctx.textAlign = 'left'
-  ctx.textBaseline = 'top'
-  ctx.fillText(`box ${w}x${h} | font ${fit.size}px`, x, y - 34)
-
-  ctx.strokeStyle = 'rgba(255, 220, 0, 0.85)'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.moveTo(cx - 16, cy)
-  ctx.lineTo(cx + 16, cy)
-  ctx.moveTo(cx, cy - 16)
-  ctx.lineTo(cx, cy + 16)
-  ctx.stroke()
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(`box ${w}x${h} | font ${fit.size}px`, x, y - 12)
   ctx.restore()
 }
 

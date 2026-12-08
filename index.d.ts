@@ -1,11 +1,11 @@
 export interface GenerateFFGirlOptions {
-  /** Nama player, maks 20 karakter, auto-fit di dalam bar nama. Default: "Player" */
+  /** Nama player, maks 20 karakter, auto-fit di zona nama (font 32px, mengecil kalau panjang). Default: "Player" */
   username?: string
   /** Nomor lobby 1-17. Kosongin = dipilih random. */
   lobby?: number
   /** Folder output file JPG. Default: "./" */
   outputDir?: string
-  /** Gambar kotak merah safe-zone buat kalibrasi posisi. Default: false */
+  /** Gambar kotak zona nama + garis tengah buat kalibrasi posisi. Default: false */
   debug?: boolean
 }
 
@@ -19,10 +19,15 @@ export interface GenerateFFGirlResult {
 }
 
 export interface FFGirlBox {
+  /** Garis atas bar nama */
   a: number
+  /** Garis bawah bar nama */
   b: number
+  /** Tepi kanan ikon bendera */
   c: number
+  /** Tepi kiri badge rank / garis miring kanan */
   d: number
+  /** Opsional: paksa titik tengah horizontal */
   centerX?: number
 }
 
