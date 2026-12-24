@@ -1,7 +1,7 @@
 export interface GenerateFFGirlOptions {
   /** Nama player, maks 20 karakter, auto-fit di zona nama (font 32px, mengecil kalau panjang). Default: "Player" */
   username?: string
-  /** Nomor lobby 1-17. Kosongin = dipilih random. */
+  /** Nomor lobby 1-37. Kosongin = dipilih random. */
   lobby?: number
   /** Folder output file JPG. Default: "./" */
   outputDir?: string

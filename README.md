@@ -4,7 +4,7 @@ Fake Free Fire lobby card generator. Nama player ditulis di bar nama lobby
 dengan gaya kuning-emas seperti in-game, **tepat di tengah bar**, ukuran font
 **32px**, dan auto-fit kalau namanya panjang.
 
-- 17 background lobby FF girl, tiap foto punya kalibrasi posisi sendiri
+- 37 background lobby FF girl, tiap foto punya kalibrasi posisi sendiri
 - ESM **dan** CJS (`import` maupun `require`), tipe TypeScript sudah dibundel
 - Cocok untuk bot WhatsApp, bot Telegram, website/API, dan script biasa
 - Output berupa file JPG 736x1308
@@ -23,7 +23,7 @@ Repo: https://github.com/Lynxcode-id/ffgirl
 - [Contoh website / REST API](#contoh-website--rest-api)
 - [Properti tambahan (config & boxes)](#properti-tambahan-config--boxes)
 - [Cara kerja nama di bar](#cara-kerja-nama-di-bar)
-- [Kalibrasi 17 template](#kalibrasi-17-template)
+- [Kalibrasi 37 template](#kalibrasi-37-template)
 - [Troubleshooting](#troubleshooting)
 - [Changelog](#changelog)
 - [License](#license)
@@ -48,7 +48,7 @@ const generateFFGirl = require('ffgirl')
 ;(async () => {
   const result = await generateFFGirl({
     username: 'lynx decode',
-    lobby: 2,        // 1-17, kosongin = random
+    lobby: 2,        // 1-37, kosongin = random
     outputDir: './', // folder induk output
   })
 
@@ -84,7 +84,7 @@ console.log(res.result)
 | Parameter   | Tipe    | Wajib | Default | Keterangan |
 |-------------|---------|-------|---------|------------|
 | `username`  | string  | Tidak | `Player` | Nama player, maks 20 karakter. Kosong jadi `Player`. Auto-fit di zona nama |
-| `lobby`     | number  | Tidak | random  | Nomor lobby 1-17. Di luar rentang dipaksa ke 1 atau 17 |
+| `lobby`     | number  | Tidak | random  | Nomor lobby 1-37. Di luar rentang dipaksa ke 1 atau 37 |
 | `outputDir` | string  | Tidak | `./`    | Folder induk. File disimpan di subfolder `ffgirl/` di dalamnya |
 | `debug`     | boolean | Tidak | `false` | Gambar kotak zona nama + garis tengah untuk kalibrasi posisi |
 
@@ -197,12 +197,12 @@ import { generateFFGirl } from 'ffgirl'
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) {
-    return m.reply(`Contoh: ${usedPrefix + command} lynx decode|5\nLobby 1-17 (opsional)`)
+    return m.reply(`Contoh: ${usedPrefix + command} lynx decode|5\nLobby 1-37 (opsional)`)
   }
 
   const [rawName, rawLobby] = text.split('|').map((v) => v.trim())
   const lobbyNum = Number(rawLobby)
-  const lobby = Number.isInteger(lobbyNum) && lobbyNum >= 1 && lobbyNum <= 17 ? lobbyNum : undefined
+  const lobby = Number.isInteger(lobbyNum) && lobbyNum >= 1 && lobbyNum <= 37 ? lobbyNum : undefined
 
   await m.wait()
 
@@ -392,7 +392,7 @@ Mengubah `config` berlaku global untuk semua pemanggilan berikutnya.
   14px). Kalau di ukuran minimum masih kepanjangan baru dipotong dan diberi
   `…`, jadi tidak pernah menabrak bendera atau badge.
 
-## Kalibrasi 17 template
+## Kalibrasi 37 template
 
 Posisi bar nama **beda-beda di tiap foto** (tergantung pose karakter &
 crop), jadi setiap lobby punya kalibrasi `boxes[nomor]` sendiri di
@@ -428,6 +428,23 @@ Menambah lobby baru:
 
 ## Changelog
 
+### 1.2.1
+- Lisensi diganti dari MIT ke Apache-2.0 (tambah file `LICENSE` dan `NOTICE`).
+
+### 1.2.0
+- Tambah 20 background baru (lobby 18-37), total sekarang 37 lobby.
+- Background yang sama persis dengan yang sudah ada tidak dimasukkan lagi
+  (dicek per pixel, 20 gambar baru semuanya unik).
+- Tiap bar baru dikalibrasi presisi dari pixel foto: garis atas/bawah bar,
+  tepi bendera, dan badge rank / garis miring kanan. Lobby tanpa badge rank
+  (20, 21, 26, 28, 30, 32, 37)
+  dipusatkan terhadap awal garis miring kanan.
+- Lobby 33: watermark yang ikut tertanam di dalam bar dibersihkan supaya tidak
+  bertabrakan dengan nama.
+- Lobby 31: noda gelap kecil di dalam bar dibersihkan.
+- Emoji dan karakter kontrol di nama otomatis dibuang. Font game tidak punya
+  glyph emoji, jadi sebelumnya nama yang ada emoji-nya bergeser dari tengah.
+
 ### 1.1.2
 - Font diperbesar ke 32px mengikuti contoh in-game (sebelumnya mentok di 20px).
 - Teks dipusatkan presisi di tengah bar untuk ke-17 lobby (sebelumnya
@@ -442,4 +459,12 @@ Menambah lobby baru:
 
 ## License
 
-MIT © lynxdecode
+Dilisensikan di bawah **Apache License 2.0**. Lihat file [LICENSE](./LICENSE)
+dan [NOTICE](./NOTICE).
+
+Copyright 2026 Lynx Decode (Lynxcode-id).
+
+Ringkasnya: boleh dipakai, dimodifikasi, dan didistribusikan (termasuk untuk
+komersial), **dengan syarat** tetap menyertakan teks lisensi, file NOTICE, dan
+credit copyright asli, serta menandai perubahan yang dibuat. Menghapus credit
+lalu mengaku sebagai pembuat asli melanggar lisensi ini.

@@ -8,15 +8,15 @@ const ASSETS = {
   font: path.join(ASSETS_DIR, 'fonts', 'TeutonNormal.otf'),
 }
 
-const LOBBY_COUNT = 17
+const LOBBY_COUNT = 37
 
 function getLobbyPath(num) {
   return path.join(ASSETS_DIR, 'lobby', `${num}.jpg`)
 }
 
 /**
- * Setiap lobby FF girl (1-17) punya pose/crop beda-beda, jadi posisi bar
- * namanya ikut geser per foto. Semua 17 kotak dikalibrasi langsung di atas
+ * Setiap lobby FF girl (1-37) punya pose/crop beda-beda, jadi posisi bar
+ * namanya ikut geser per foto. Semua 37 kotak dikalibrasi langsung di atas
  * tiap foto asli (canvas 736x1308), ukurannya diukur dari pixel foto.
  *   a = garis atas bar nama,  b = garis bawah bar nama
  *   c = tepi kanan ikon bendera,  d = tepi kiri badge rank / garis miring kanan
@@ -40,6 +40,26 @@ const boxes = {
   15: { a: 1014, b: 1069, c: 227, d: 448 },
   16: { a: 1012, b: 1070, c: 283, d: 515 },
   17: { a: 1014, b: 1067, c: 261, d: 513 },
+  18: { a: 1015.5, b: 1070.5, c: 251, d: 503 },
+  19: { a: 1017.5, b: 1071.5, c: 275, d: 526 },
+  20: { a: 1015.5, b: 1068.5, c: 271, d: 493 },
+  21: { a: 1017.5, b: 1071.5, c: 278, d: 502 },
+  22: { a: 1013.5, b: 1068.5, c: 269, d: 518 },
+  23: { a: 1014.5, b: 1068.5, c: 271, d: 518 },
+  24: { a: 1014.5, b: 1069.5, c: 263, d: 512 },
+  25: { a: 1013.5, b: 1067.5, c: 259, d: 508 },
+  26: { a: 1016.5, b: 1071.5, c: 276, d: 502 },
+  27: { a: 1014.5, b: 1068.5, c: 254, d: 501 },
+  28: { a: 1014.5, b: 1067.5, c: 282, d: 503 },
+  29: { a: 1015.5, b: 1069.5, c: 258, d: 505 },
+  30: { a: 1014.5, b: 1068.5, c: 293, d: 515 },
+  31: { a: 1014.5, b: 1068.5, c: 259, d: 508 },
+  32: { a: 1014.5, b: 1069.5, c: 265, d: 488 },
+  33: { a: 1017.5, b: 1071.5, c: 251, d: 502 },
+  34: { a: 1015.5, b: 1069.5, c: 305, d: 552 },
+  35: { a: 1014.5, b: 1068.5, c: 254, d: 500 },
+  36: { a: 1015.5, b: 1069.5, c: 258, d: 504 },
+  37: { a: 1016.5, b: 1070.5, c: 322, d: 547 },
 }
 
 const config = {
@@ -72,6 +92,17 @@ function setFont(ctx, size) {
   ctx.font = `${size}px ${FONT_FAMILY}`
 }
 
+const EMOJI_RE = /[\p{Extended_Pictographic}\u200d\ufe0f\u{1F3FB}-\u{1F3FF}]+/gu
+const CONTROL_RE = /[\u0000-\u001f\u007f]+/g
+
+function cleanName(raw) {
+  return String(raw ?? '')
+    .replace(EMOJI_RE, '')
+    .replace(CONTROL_RE, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 /**
  * Pakai ukuran font terbesar (maxFontSize, sesuai contoh in-game) selama
  * masih muat di antara bendera dan badge rank. Nama panjang mengecil
@@ -81,7 +112,9 @@ function fitText(ctx, rawName, box, cfg) {
   const zoneW = box.d - box.c - cfg.paddingX * 2
   const zoneH = box.b - box.a
 
-  let name = String(rawName || 'Player').trim().slice(0, cfg.maxChars)
+  // Font game tidak punya glyph emoji (lebarnya jadi "hantu" dan nama geser dari
+  // tengah), jadi emoji & karakter kontrol dibuang sebelum diukur.
+  let name = cleanName(rawName).slice(0, cfg.maxChars).trim()
   if (!name) name = 'Player'
 
   let size = Math.min(cfg.maxFontSize, Math.floor(zoneH * 0.7))
